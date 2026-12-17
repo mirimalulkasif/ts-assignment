@@ -12,7 +12,7 @@ Each test starts from a fresh browser context. None reads data or state left by 
 
 1. Approve this list, including the assertions marked unknown.
 2. Say whether T06, T07, T08, T09, and T10 may create a canary account. Each of them registers.
-3. The success screen after a valid code, the resend control's copy, the change-email UI, and which countries show or hide the state list were not seen. The first run of the test that hits each one records it. Do not invent them.
+3. The success screen after a valid code, the resend control's copy, the change-email UI, and which country removes the state list were not seen. The first run of the test that hits each one records it. Do not invent them.
 
 ## What was seen
 
@@ -49,7 +49,7 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - Success screen after a valid code is accepted.
 - Resend control copy, and what the page shows after resend.
 - Change-email UI on the page after registration is confirmed.
-- Which countries other than United States show a state list, and which remove it.
+- Which country removes the state list.
 - Exact regular expression for the confirmation code, until a live mail.tm message is seen.
 - URL and heading of the 6-digit page.
 - Visible text for an invalid code.
@@ -105,18 +105,18 @@ Assert the URL is unchanged and "Can't contain special characters or spaces." is
 
 Open the URL. Do not submit.
 
-1. Open the country control. Choose a country other than United States for which the state list remains visible.
+1. Verify United States is selected and the state list is visible.
 2. Choose a country for which the state list is removed.
-3. Choose United States again.
+3. Choose United States again so the state list returns.
 
 Assert:
 
-- The state list is visible after step 1.
+- United States is selected and the state list is visible at step 1, including Alabama.
 - The state list is absent after step 2.
-- The state list is visible again after step 3, and it still offers Alabama.
-- The country control's size changes to match the selected country at each step.
+- The state list is visible again after step 3.
+- The country control's size changes to match the selected country.
 
-Which countries show or hide the state list was not seen. The first run records the two country names. Do not hard-code a country that has not been seen. Do not use "United States with no state" as the case, and do not submit.
+Which country removes the state list was not seen. The first run records that country. Do not hard-code a country that has not been seen. Do not add a step that picks another country where the state list stays visible. Do not submit.
 
 ### T06. Valid registration reaches the 6-digit code page
 

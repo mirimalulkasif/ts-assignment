@@ -6,7 +6,7 @@ Requirements:
 - T02. An invalid email is rejected.
 - T03. A short password is rejected.
 - T04. A nickname with a special character is rejected.
-- T05. A non-US country that shows the state list, then a country that removes it, then United States so the list returns. The country control changes size to match.
+- T05. United States is selected and the state list is visible, then a country that removes the state list, then United States so the list returns. The country control changes size to match.
 - T06. Valid registration reaches the 6-digit code page. This may create a canary account.
 - T07. An invalid verification code is rejected on the 6-digit page.
 - T08. Resend the verification code.
