@@ -107,7 +107,7 @@ Open the URL. Do not submit.
 
 1. Verify United States is selected and the state list is visible.
 2. Choose a country for which the state list is removed.
-3. Choose United States again so the state list returns.
+3. Choose United States again and assert the state list is visible again.
 
 Assert:
 
