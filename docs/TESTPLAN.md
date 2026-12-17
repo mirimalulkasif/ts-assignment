@@ -91,7 +91,7 @@ Assert the URL is unchanged. The live message is the browser constraint message 
 
 ### T03. A short password is rejected
 
-Create a fresh mail.tm address. Fill Email with it, Nickname and State with valid shared data, and Password with `short1`. Leave Country as "United States". Submit.
+Fill Email with `t03@example.com`. Fill Nickname and State with valid shared data, and Password with `short1`. Leave Country as "United States". Submit. No mail.tm address is required.
 
 Assert the URL is unchanged and "Password must be at least 8 characters." is visible. Confirmed on the live page for `short1`. "Please enter a password." was not the sentence shown.
 
