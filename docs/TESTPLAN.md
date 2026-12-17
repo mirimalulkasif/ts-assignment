@@ -4,7 +4,7 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01 and T02 are implemented. Do not start another test until asked.
+T01, T02, and T03 are implemented. Do not start another test until asked.
 
 Each test starts from a fresh browser context. None reads data or state left by another test. Wherever an account or inbox is needed, the test creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
@@ -29,12 +29,12 @@ Visible fields:
 
 Empty Email, Password, and Nickname showed no inline error on blur. The first screen has no verification code and no second step. The user later confirmed that a successful registration continues to 6 digit boxes waiting for the code. That page is code entry, not a link. Its URL, heading, and box markup were not captured.
 
-The client bundle for that page (`/static/js/index.112c32a86b.js`) contains the validation sentences below. T01 submitted the empty form and the four required sentences matched the page. The short-password and special-character sentences have not been triggered. If a run shows different text, stop and correct this plan from the DOM.
+The client bundle for that page (`/static/js/index.112c32a86b.js`) contains the validation sentences below. T01 submitted the empty form and the four required sentences matched the page. The special-character sentence has not been triggered. If a run shows different text, stop and correct this plan from the DOM.
 
 - Empty email: "Please enter an email." Confirmed by T01.
 - Invalid email `not-an-email`: the input is `type=email`, so the browser blocks submit before the app message. Chromium reports `Please include an '@' in the email address. 'not-an-email' is missing an '@'.` on the input's `validationMessage`. Confirmed by T02. That text is not a DOM node.
 - Empty password: "Please enter a password."
-- Password shorter than 8 characters: "Password must be at least 8 characters." The schema's generic failure text is also "Please enter a password." T03 records which sentence is actually visible.
+- Password shorter than 8 characters: "Password must be at least 8 characters." Confirmed by T03 with password `short1`. "Please enter a password." was not the sentence shown.
 - Empty nickname: "Please enter a nickname."
 - Nickname characters outside letters and digits: "Can't contain special characters or spaces."
 - United States with no state: "Please select a state." Confirmed by the T01 empty submit.
@@ -54,7 +54,6 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - Exact regular expression for the confirmation code, until a live mail.tm message is seen.
 - URL and heading of the 6-digit page.
 - Visible text for an invalid code.
-- Whether the short-password failure shows the 8-character sentence or only "Please enter a password."
 
 ## Shared data
 
@@ -94,7 +93,7 @@ Assert the URL is unchanged. The live message is the browser constraint message 
 
 Create a fresh mail.tm address. Fill Email with it, Nickname and State with valid shared data, and Password with `short1`. Leave Country as "United States". Submit.
 
-Assert the URL is unchanged. The intended sentence is "Password must be at least 8 characters." If the only visible password sentence is "Please enter a password.", record that and update this assertion before treating the run as a pass.
+Assert the URL is unchanged and "Password must be at least 8 characters." is visible. Confirmed on the live page for `short1`. "Please enter a password." was not the sentence shown.
 
 ### T04. A nickname with a special character is rejected
 
