@@ -5,8 +5,9 @@ test('invalid email is rejected', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
 
   const nickname = `T${Date.now().toString().slice(-6)}`;
+  const password = 'Abcdefgh1234';
   await page.getByRole('textbox', { name: 'Email' }).fill('not-an-email');
-  await page.getByRole('textbox', { name: 'Password' }).fill('Abcdefgh1234');
+  await page.getByRole('textbox', { name: 'Password' }).fill(password);
   await page.getByRole('textbox', { name: 'Nickname' }).fill(nickname);
   await page.getByRole('textbox', { name: 'State' }).click();
   await page.getByText('Alabama', { exact: true }).click();

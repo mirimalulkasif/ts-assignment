@@ -25,6 +25,7 @@ Strategy:
 Coding standards:
 - Latest library versions and idiomatic approaches as of today (Dec 17, 2026).
 - Keep it simple. Never over-engineer. Always simplify. No unnecessary defensive programming.
+- Store the password in a const, the same way email and nickname are stored. Do not put password strings inline.
 - Be concise. Keep README minimal. No emojis ever.
 - When hitting issues, identify the root cause before trying a fix. Do not guess. Prove with evidence, then fix the root cause.
 
