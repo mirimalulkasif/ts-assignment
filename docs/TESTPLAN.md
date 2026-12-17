@@ -4,9 +4,9 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01 through T06 are implemented. Do not start another test until asked.
+T01 through T07 are implemented. Do not start another test until asked.
 
-Each test starts from a fresh browser context. None reads data or state left by another test. T06 uses a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
+Each test starts from a fresh browser context. None reads data or state left by another test. T06 and T07 use a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
 ## Decisions still open
 
@@ -51,7 +51,6 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - What the page shows after "Resend code" is clicked. The control's visible text is "Resend code".
 - Change-email UI after a code is accepted. The code page, before a code is entered, shows "Typo in your email? Update email".
 - Exact regular expression for the confirmation code, until a live mail.tm message is seen.
-- Visible text for an invalid code.
 
 ## Shared data
 
@@ -60,9 +59,10 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - Nickname, when it must be valid: 2 to 10 letters and digits, first character a letter, unique per run.
 - Nickname with a special character: `Ab!` (no space).
 - Invalid email: `not-an-email`.
-- Invalid code: `000000`. This is a guess at a well-formed wrong code, not a code read from email. The error text it produces is unknown.
+- Invalid code: `000000`. This is a well-formed wrong code, not a code read from email. The page shows "Error validating OTP". Confirmed by T07.
 - State, when United States is submitted: Alabama, because it was visible in the open list.
 - T06 email: `t06` plus the current time at `example.com`. A live submit was accepted. T06 does not call mail.tm.
+- T07 email: `t07` plus the current time at `example.com`. A live submit was accepted. T07 does not call mail.tm.
 - mail.tm: one new address per test that needs an inbox. T10 also creates a second address for the replacement email.
 
 ## Tests
@@ -135,11 +135,19 @@ Do not read an inbox and do not enter a code. The page also shows "Resend code" 
 
 ### T07. An invalid verification code is rejected
 
-This test registers on its own. It does not use the account from T06.
+This test registers on its own. It does not use the account from T06. A live run created a canary account.
 
-Create a fresh mail.tm address and register as in T06, through the 6 digit boxes. Enter `000000`. Do not read the inbox.
+Fill Email with `t07` plus the current time at `example.com`. Fill Password and Nickname with valid shared data, leave Country as "United States", choose Alabama, and submit. Do not call mail.tm. A live submit with that address shape was accepted.
 
-Assert the code is not accepted and the boxes are still the current step. The visible error text was not seen. Record it on the first run. Do not invent it.
+On the six boxes, enter `000000`, one `0` in each box. Do not read an inbox.
+
+Assert:
+
+- The URL path stays `/email-verification/otp`
+- The six boxes are still the current step
+- The page shows "Error validating OTP"
+
+Confirmed on the live page. The code is not accepted.
 
 ### T08. Resend the verification code
 
