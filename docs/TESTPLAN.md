@@ -55,7 +55,7 @@ Screenshots of the first screen, the empty blur, and the open state list:
 
 ## Shared data
 
-- Password, when it must be valid: 12 characters, letters and digits, different from the email and the nickname. In test code, store it in a const. Do not pass the string to fill().
+- Password, when it must be valid: 12 characters, letters and digits, different from the email and the nickname. In test code, every filled value (email, nickname, password, and any other filled string) is a const. Do not pass the string to fill().
 - Short password: `short1` (7 characters).
 - Nickname, when it must be valid: 2 to 10 letters and digits, first character a letter, unique per run.
 - Nickname with a special character: `Ab!` (no space).

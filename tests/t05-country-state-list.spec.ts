@@ -24,12 +24,14 @@ test('the state list follows the country and the country control changes size', 
   await expect(page.getByText('Alabama', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await chooseCountry(page, 'France');
+  const france = 'France';
+  await chooseCountry(page, france);
   await expect(page.locator('[data-qa="stateDropdown"]')).toHaveCount(0);
   await expect(country).toContainText('France');
   expect(await countrySize(page)).toEqual({ width: 335, height: 55 });
 
-  await chooseCountry(page, 'United States');
+  const unitedStates = 'United States';
+  await chooseCountry(page, unitedStates);
   await expect(country).toContainText('United States');
   expect(await countrySize(page)).toEqual({ width: 167, height: 55 });
   await page.getByRole('textbox', { name: 'State' }).click();
