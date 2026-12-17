@@ -4,7 +4,7 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-No test code in this change. Implementation waits for approval of this plan, then one test at a time.
+T01 is implemented. Do not start another test until asked.
 
 Each test starts from a fresh browser context. None reads data or state left by another test. Wherever an account or inbox is needed, the test creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
@@ -29,14 +29,14 @@ Visible fields:
 
 Empty Email, Password, and Nickname showed no inline error on blur. The first screen has no verification code and no second step. The user later confirmed that a successful registration continues to 6 digit boxes waiting for the code. That page is code entry, not a link. Its URL, heading, and box markup were not captured.
 
-The client bundle for that page (`/static/js/index.112c32a86b.js`) contains the validation sentences below. They were not triggered by a live submit. If a run shows different text, stop and correct this plan from the DOM.
+The client bundle for that page (`/static/js/index.112c32a86b.js`) contains the validation sentences below. T01 submitted the empty form and the four required sentences matched the page. The short-password and special-character sentences have not been triggered. If a run shows different text, stop and correct this plan from the DOM.
 
 - Empty or invalid email: "Please enter an email."
 - Empty password: "Please enter a password."
 - Password shorter than 8 characters: "Password must be at least 8 characters." The schema's generic failure text is also "Please enter a password." T03 records which sentence is actually visible.
 - Empty nickname: "Please enter a nickname."
 - Nickname characters outside letters and digits: "Can't contain special characters or spaces."
-- United States with no state: "Please select a state."
+- United States with no state: "Please select a state." Confirmed by the T01 empty submit.
 
 Screenshots of the first screen, the empty blur, and the open state list:
 
