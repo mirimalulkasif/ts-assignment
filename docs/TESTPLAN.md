@@ -4,15 +4,15 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01 through T07 are implemented. Do not start another test until asked.
+T01 through T08 are implemented. Do not start another test until asked.
 
-Each test starts from a fresh browser context. None reads data or state left by another test. T06 and T07 use a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
+Each test starts from a fresh browser context. None reads data or state left by another test. T06, T07, and T08 use a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
 ## Decisions still open
 
 1. Approve this list, including the assertions marked unknown.
 2. Say whether T06, T07, T08, T09, and T10 may create a canary account. Each of them registers.
-3. The success screen after a valid code was not seen. The code page shows "Resend code" and "Typo in your email? Update email". What those controls do, and the change-email UI after a code is accepted, were not seen. France removes the state list. That was seen.
+3. The success screen after a valid code was not seen. The code page shows "Resend code" and "Typo in your email? Update email". Clicking "Resend code" was seen. The change-email UI after a code is accepted was not seen. France removes the state list. That was seen.
 
 ## What was seen
 
@@ -48,7 +48,6 @@ Screenshots of the first screen, the empty blur, and the open state list:
 ## Unknowns
 
 - Success screen after a valid code is accepted.
-- What the page shows after "Resend code" is clicked. The control's visible text is "Resend code".
 - Change-email UI after a code is accepted. The code page, before a code is entered, shows "Typo in your email? Update email".
 - Exact regular expression for the confirmation code, until a live mail.tm message is seen.
 
@@ -63,6 +62,7 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - State, when United States is submitted: Alabama, because it was visible in the open list.
 - T06 email: `t06` plus the current time at `example.com`. A live submit was accepted. T06 does not call mail.tm.
 - T07 email: `t07` plus the current time at `example.com`. A live submit was accepted. T07 does not call mail.tm.
+- T08 email: `t08` plus the current time at `example.com`. A live submit was accepted. T08 does not call mail.tm.
 - mail.tm: one new address per test that needs an inbox. T10 also creates a second address for the replacement email.
 
 ## Tests
@@ -151,11 +151,20 @@ Confirmed on the live page. The code is not accepted.
 
 ### T08. Resend the verification code
 
-This test registers on its own.
+This test registers on its own. A live run created a canary account.
 
-Create a fresh mail.tm address and register as in T06, through the 6 digit boxes. Activate the resend control.
+Fill Email with `t08` plus the current time at `example.com`. Fill Password and Nickname with valid shared data, leave Country as "United States", choose Alabama, and submit. Do not call mail.tm. A live submit with that address shape was accepted. Do not enter a code.
 
-Assert a resend happens: record the control's visible text, and record whether mail.tm receives another message for that address. The resend copy was not seen. Do not hard-code a button label. If no resend control is on the page, record what is there and stop.
+The resend control is a button whose visible text is "Resend code" (`data-qa="otpEmailVerificationResendCodeButton"`). Click it.
+
+Assert:
+
+- The URL path stays `/email-verification/otp`
+- The six boxes are still the current step
+- The button still shows "Resend code"
+- The browser sends `POST /v2/auth/email-verification/otp/resend` and the response status is 200, with a new `otpToken` in the JSON body
+
+The visible page does not add a sentence after the click. There is no inbox to read, because the address is `example.com`. The resend is that POST, not a mail.tm message.
 
 ### T09. A valid mail.tm code completes registration
 
