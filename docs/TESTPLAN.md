@@ -10,7 +10,7 @@ No test code in this change. Implementation waits for approval of this plan, the
 
 1. Approve these 10 tests, including the assertions that are still unknown.
 2. Say whether a test may create a real account on canary. T08 does that. T09 and T10 depend on it.
-3. Provide a mailbox the runner can read, if T10 should open the verification email. No mailbox, API, or test inbox was provided.
+3. Provide a mailbox the runner can read so T10 can obtain the 6-digit code. No mailbox, API, or test inbox was provided.
 
 ## What was checked on 17 Dec 2026
 
@@ -59,10 +59,9 @@ Fields present in the bundle and absent on this render: phone, preferred first n
 
 These were not observed. Tests must not invent them.
 
-- The screen after a successful Create account click. The registration client reads `redirectURL` from the response and navigates there. That URL was not captured.
+- The URL and heading of the page after a successful Create account click. The user confirmed that page is 6 digit boxes waiting for the code. The registration client reads `redirectURL` from the response and navigates there. That URL was not captured.
 - Which registration endpoint this slug uses. The client has `POST {apiEndpoint}/v2/registration` and `POST {apiEndpoint}/v2/registration/cognito`, chosen by `isCognitoLoginEnabled`. That flag was not read for this page.
-- Whether this slug's parent passes `generalErrorScreen`. If it does, and `showGeneralErrorScreen`, `onClickTryAgain`, a client web origin, and an email are all set, the create-account form is replaced by the "Check your email" screen described below. The parent call was not in the inspected bundles.
-- Whether verification is a link or a 6-character code. Both exist elsewhere in the client. Neither route was opened from this URL.
+- Whether this slug's parent passes `generalErrorScreen`. If it does, and `showGeneralErrorScreen`, `onClickTryAgain`, a client web origin, and an email are all set, the create-account form is replaced by the "Check your email" screen described below. The parent call was not in the inspected bundles. That screen is not the page the user confirmed after registration.
 - The option value behind the visible "United States". The form's default country prop is `US`, and the state list is US states. The test leaves the displayed country as United States.
 - The full State list.
 - Whether empty-field messages appear only on submit. Blur showed none. Submit was not clicked.
@@ -149,7 +148,9 @@ A non-numeric message is shown as a general error. None of these were triggered 
 
 ## How email verification would be observed
 
-T09 and T10 cannot be finished until T08 records the next screen.
+The user confirmed the page after registration: 6 digit boxes waiting for the code. Verification on this flow is code entry, not a link. T09 asserts that screen. T10 still needs a mailbox the runner can read to obtain the code. The URL, heading, and exact box markup of that page were not part of the confirmation.
+
+These bundle screens were not the confirmed next page:
 
 Candidate A, same create-account component, only if the parent passes `generalErrorScreen` (not confirmed for this slug). Visible copy in the bundle:
 
@@ -168,9 +169,9 @@ Candidate C, other routes present in the client and not opened from this URL:
 - `/email-verification/expired`
 - `/email-verification/change-email`
 
-Copy found on those routes includes "Before matching with a provider, verify your email", "We sent an email with a verification link to", "Verification email sent", "Please follow the instructions in the email to verify your account.", "Resend email", and "Email resent". The OTP path submits when the entered code length is 6. None of this was shown on `/signup/autoswitchpt`.
+Copy found on those routes includes "Before matching with a provider, verify your email", "We sent an email with a verification link to", "Verification email sent", "Please follow the instructions in the email to verify your account.", "Resend email", and "Email resent". The OTP path submits when the entered code length is 6. The confirmed next page is code entry. A verification link is not the challenge for this flow.
 
-The email itself can be observed only with a mailbox the runner can read. The in-app screen can be asserted without opening the email. The link or code inside the email cannot.
+The 6-digit code itself can be obtained only with a mailbox the runner can read. The boxes can be asserted without opening the email. The code inside the email cannot.
 
 ## Tests
 
@@ -250,23 +251,29 @@ Steps: fill Email, Password, and Nickname with fresh valid shared data, leave Co
 Assert:
 
 - None of the client messages from T02 through T06 are visible after submit
+- The next page is the 6 digit code boxes in T09
 - Record the final URL, the main heading, and the full visible body text
 
-Pass does not name a next URL. If the form stays up with a server message, record that message and stop. That result is evidence for this plan, not a pass. A later edit of T08 can assert the recorded message only after it has been seen.
+If the form stays up with a server message, record that message and stop. That result is evidence for this plan, not a pass. A later edit of T08 can assert the recorded message only after it has been seen.
 
-### T09. The post-submit screen is the email-verification step
+### T09. The post-submit screen is 6 digit code boxes
 
-Blocked until T08 has a recorded next screen and that screen has been accepted as the verification step.
+Observed by the user after registration: the next page is 6 digit boxes waiting for the code. This is code entry, not a link.
 
-Assert the recorded heading and the sentence that tells the user an email was sent, using the copy from that run. If the recorded screen is candidate A, the title and body are the candidate A strings, and the body includes the submitted email. If it is a different URL, assert the heading and body from that run, then update this section. If the recorded screen has no verification copy, T09 is not written against a guessed route.
+Assert:
+
+- Six digit boxes are visible and waiting for the code
+- The page does not ask the user to follow a verification link
+
+The URL, heading, and exact markup of the boxes were not part of this confirmation. Record them on the first run. Do not enter a code in T09.
 
 ### T10. The email verification can be completed
 
-Blocked until T09 shows whether the challenge is a link or a code, and until a mailbox the runner can read is available.
+The challenge is the 6-digit code for the boxes in T09. T10 still needs a mailbox the runner can read to obtain that code. No mailbox was provided, so this test stays blocked.
 
-Steps, once both are known: open the message sent to the address used in T08, follow the link or enter the code on the verification screen, and wait for the next screen.
+Steps, once a mailbox is available: open the message sent to the address used in T08, read the 6-digit code, enter it in the boxes, and wait for the next screen.
 
-Assert a recorded signed-in or "verified" state from that run. There is no approved success sentence yet. Also assert the resend control only if T09's screen has one: candidate A's "Didn't receive an email? Try again", or the other route's "Resend email". Do not click resend in this test unless a separate request asks for a resend assertion.
+Assert a recorded signed-in or "verified" state from that run. There is no approved success sentence yet. Also assert a resend control only if the code page has one. Do not click resend in this test unless a separate request asks for a resend assertion.
 
 ## Out of scope
 
