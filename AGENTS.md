@@ -1,5 +1,13 @@
 Requirements:
 - 10 tests covering the signup flow: registration and email verification of https://app.canary.talkspace.com/signup/autoswitchpt
+- T10 uses mail.tm:
+  1. Call the Mail.tm API to create a temporary email address.
+  2. Register on https://app.canary.talkspace.com/signup/autoswitchpt with that address.
+  3. Wait for the confirmation email.
+  4. Retrieve the email through the Mail.tm API.
+  5. Extract the confirmation code with a regular expression.
+  6. Enter the code in Playwright into the six digit boxes.
+  7. Verify successful registration.
 
 Technical details:
 - Playwright with TypeScript

@@ -9,8 +9,8 @@ No test code in this change. Implementation waits for approval of this plan, the
 ## Decisions needed before any test is written
 
 1. Approve these 10 tests, including the assertions that are still unknown.
-2. Say whether a test may create a real account on canary. T08 does that. T09 and T10 depend on it.
-3. Provide a mailbox the runner can read so T10 can obtain the 6-digit code. No mailbox, API, or test inbox was provided.
+2. Say whether a test may create a real account on canary. T08 and T09 create the account and reach the six digit boxes. T10 also registers, using mail.tm.
+3. The success screen after the code, and the exact regular expression for the code, stay unset until a live confirmation email is seen. T10 does not need a user-provided mailbox.
 
 ## What was checked on 17 Dec 2026
 
@@ -66,7 +66,7 @@ These were not observed. Tests must not invent them.
 - The full State list.
 - Whether empty-field messages appear only on submit. Blur showed none. Submit was not clicked.
 - Which DOM node shows a password failure. The checker returns a specific sentence. The form schema's password failure message is the generic "Please enter a password." The first run of T04 records which sentence is visible.
-- Whether `mailinator.com`, `mailiantor.com`, or `talkspace.m8r.co` are rejected. A helper in the bundle returns true when an email contains one of those strings. It was not confirmed on this form. Test data avoids those domains.
+- Whether `mailinator.com`, `mailiantor.com`, or `talkspace.m8r.co` are rejected. A helper in the bundle returns true when an email contains one of those strings. It was not confirmed on this form. Those three domains are still avoided. mail.tm is the chosen inbox for T10.
 - Server error text for a duplicate email. The numeric map below has no "already registered" sentence.
 - Behavior for API code 121. The map value is null.
 - Mobile layout. Only a desktop-sized headless window was used.
@@ -78,7 +78,7 @@ These were not observed. Tests must not invent them.
 - Playwright and TypeScript are added only when implementation of T01 is explicitly requested. Versions are the current releases at that time. This plan does not pin them.
 - One browser project is enough to start: Chromium, desktop. No other browser is in scope until asked.
 - Tests 2 through 6 submit invalid data and assert the URL is still the signup URL.
-- T08 creates a canary account if the server accepts it. That needs the explicit go-ahead for T08, separate from approving this document.
+- T08 and T09 create a canary account and reach the six digit boxes. T10 also registers, with a mail.tm address. Each of those tests needs an explicit go-ahead before it is written.
 - Canary can change. If a rendered string differs from this plan, stop and update this document. Do not loosen the assertion to make the test pass.
 - Tests do not depend on Braze, LaunchDarkly, New Relic, Stripe, or Mixpanel.
 - No production data, no shared password, no real person's email.
@@ -87,7 +87,8 @@ These were not observed. Tests must not invent them.
 
 Generated at runtime for any test that needs valid values:
 
-- Email: unique, with a normal `name@domain` shape, TLD of at least two letters. Not on the three domains listed above.
+- Email for T01 through T09: unique, with a normal `name@domain` shape, TLD of at least two letters. Not `mailinator.com`, `mailiantor.com`, or `talkspace.m8r.co`.
+- Email for T10: a temporary address created through the Mail.tm API. mail.tm is the chosen inbox. The three domains above are still avoided.
 - Password: 12 characters, letters and digits, different from the email and from the nickname, length between 8 and 80 inclusive.
 - Nickname: 2 to 10 characters, letters and digits only, first character a letter. Unique per run so a previous canary account is less likely to collide. Example shape: `T` plus digits, total length at most 10.
 - Country: leave the displayed "United States".
@@ -148,7 +149,7 @@ A non-numeric message is shown as a general error. None of these were triggered 
 
 ## How email verification would be observed
 
-The user confirmed the page after registration: 6 digit boxes waiting for the code. Verification on this flow is code entry, not a link. T09 asserts that screen. T10 still needs a mailbox the runner can read to obtain the code. The URL, heading, and exact box markup of that page were not part of the confirmation.
+The user confirmed the page after registration: 6 digit boxes waiting for the code. Verification on this flow is code entry, not a link. T08 and T09 create the canary account and reach those boxes. T09 asserts the boxes and does not enter a code. T10 uses mail.tm to create the address, register, read the confirmation email, and enter the code. T10 is not blocked on a user-provided mailbox. The URL, heading, and exact box markup of that page were not part of the confirmation. The success screen and the exact code regular expression are not set until a live confirmation email is seen.
 
 These bundle screens were not the confirmed next page:
 
@@ -171,7 +172,7 @@ Candidate C, other routes present in the client and not opened from this URL:
 
 Copy found on those routes includes "Before matching with a provider, verify your email", "We sent an email with a verification link to", "Verification email sent", "Please follow the instructions in the email to verify your account.", "Resend email", and "Email resent". The OTP path submits when the entered code length is 6. The confirmed next page is code entry. A verification link is not the challenge for this flow.
 
-The 6-digit code itself can be obtained only with a mailbox the runner can read. The boxes can be asserted without opening the email. The code inside the email cannot.
+T10 obtains the 6-digit code from the Mail.tm API. The boxes can be asserted without opening the email. The code pattern is not fixed until a live message is seen.
 
 ## Tests
 
@@ -267,13 +268,21 @@ Assert:
 
 The URL, heading, and exact markup of the boxes were not part of this confirmation. Record them on the first run. Do not enter a code in T09.
 
-### T10. The email verification can be completed
+### T10. Complete registration with a mail.tm code
 
-The challenge is the 6-digit code for the boxes in T09. T10 still needs a mailbox the runner can read to obtain that code. No mailbox was provided, so this test stays blocked.
+T10 uses mail.tm. It is not blocked on a user-provided mailbox. T08 and T09 still create the canary account and reach the six digit boxes. T10 registers with its own mail.tm address and then enters the code.
 
-Steps, once a mailbox is available: open the message sent to the address used in T08, read the 6-digit code, enter it in the boxes, and wait for the next screen.
+1. Call the Mail.tm API to create a temporary email address.
+2. Register on https://app.canary.talkspace.com/signup/autoswitchpt with that address.
+3. Wait for the confirmation email.
+4. Retrieve the email through the Mail.tm API.
+5. Extract the confirmation code with a regular expression.
+6. Enter the code in Playwright into the six digit boxes.
+7. Verify successful registration.
 
-Assert a recorded signed-in or "verified" state from that run. There is no approved success sentence yet. Also assert a resend control only if the code page has one. Do not click resend in this test unless a separate request asks for a resend assertion.
+mailinator.com, mailiantor.com, and talkspace.m8r.co are still avoided. mail.tm is the chosen inbox.
+
+The success screen and the exact code regular expression are not invented here. Both wait until a live confirmation email is seen. On that run, record the message text, the expression that matches the code, and the screen after the code is entered. Until then, step 7 asserts only that registration succeeded, without a fixed heading or sentence.
 
 ## Out of scope
 
