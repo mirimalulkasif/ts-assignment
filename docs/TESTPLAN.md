@@ -4,15 +4,15 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01 through T05 are implemented. Do not start another test until asked.
+T01 through T06 are implemented. Do not start another test until asked.
 
-Each test starts from a fresh browser context. None reads data or state left by another test. Wherever an account or inbox is needed, the test creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
+Each test starts from a fresh browser context. None reads data or state left by another test. T06 uses a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
 ## Decisions still open
 
 1. Approve this list, including the assertions marked unknown.
 2. Say whether T06, T07, T08, T09, and T10 may create a canary account. Each of them registers.
-3. The success screen after a valid code, the resend control's copy, and the change-email UI were not seen. The first run of the test that hits each one records it. Do not invent them. France removes the state list. That was seen.
+3. The success screen after a valid code was not seen. The code page shows "Resend code" and "Typo in your email? Update email". What those controls do, and the change-email UI after a code is accepted, were not seen. France removes the state list. That was seen.
 
 ## What was seen
 
@@ -48,10 +48,9 @@ Screenshots of the first screen, the empty blur, and the open state list:
 ## Unknowns
 
 - Success screen after a valid code is accepted.
-- Resend control copy, and what the page shows after resend.
-- Change-email UI on the page after registration is confirmed.
+- What the page shows after "Resend code" is clicked. The control's visible text is "Resend code".
+- Change-email UI after a code is accepted. The code page, before a code is entered, shows "Typo in your email? Update email".
 - Exact regular expression for the confirmation code, until a live mail.tm message is seen.
-- URL and heading of the 6-digit page.
 - Visible text for an invalid code.
 
 ## Shared data
@@ -63,7 +62,8 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - Invalid email: `not-an-email`.
 - Invalid code: `000000`. This is a guess at a well-formed wrong code, not a code read from email. The error text it produces is unknown.
 - State, when United States is submitted: Alabama, because it was visible in the open list.
-- mail.tm: one new address per test that needs an account or inbox. T10 also creates a second address for the replacement email.
+- T06 email: `t06` plus the current time at `example.com`. A live submit was accepted. T06 does not call mail.tm.
+- mail.tm: one new address per test that needs an inbox. T10 also creates a second address for the replacement email.
 
 ## Tests
 
@@ -119,17 +119,19 @@ France was the country seen to remove the list. The control is the element `data
 
 ### T06. Valid registration reaches the 6-digit code page
 
-This may create a canary account.
+This may create a canary account. A live submit did.
 
-Create a fresh mail.tm address. Fill Email with it, Password and Nickname with valid shared data, leave Country as "United States", choose Alabama, and submit.
+Fill Email with `t06` plus the current time at `example.com`. Fill Password and Nickname with valid shared data, leave Country as "United States", choose Alabama, and submit. Do not call mail.tm. A live submit with that address shape was accepted.
 
 Assert:
 
 - The required-field and rejection sentences from T01 through T04 are not visible
-- The next page shows 6 digit boxes waiting for a code
+- The URL path is `/email-verification/otp`. The query keys are `email` (the address just submitted), `token`, `firstName` (`null`), and `otpToken`. Do not store the token values.
+- There is no heading. The page shows "Before matching with a provider, verify your email" and "We sent a one-time code to" plus the submitted address.
+- Six boxes are waiting for a code. Each is `input type=tel`, `inputmode=numeric`, `maxlength=6`, `autocomplete=one-time-code`, `data-qa=verificationCodeInput0` through `verificationCodeInput5`, with accessible names "Input verification code 1" through "Input verification code 6".
 - The page does not ask the user to open a verification link
 
-Do not read the inbox and do not enter a code. Record the URL, heading, and box markup. If the form stays up with a server message, record that message and stop. That is not a pass.
+Do not read an inbox and do not enter a code. The page also shows "Resend code" and "Typo in your email? Update email". T06 does not use those controls. If the form stays up with a server message, record that message and stop. That is not a pass.
 
 ### T07. An invalid verification code is rejected
 
