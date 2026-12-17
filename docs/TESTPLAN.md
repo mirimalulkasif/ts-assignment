@@ -4,7 +4,7 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01 is implemented. Do not start another test until asked.
+T01 and T02 are implemented. Do not start another test until asked.
 
 Each test starts from a fresh browser context. None reads data or state left by another test. Wherever an account or inbox is needed, the test creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
@@ -31,7 +31,8 @@ Empty Email, Password, and Nickname showed no inline error on blur. The first sc
 
 The client bundle for that page (`/static/js/index.112c32a86b.js`) contains the validation sentences below. T01 submitted the empty form and the four required sentences matched the page. The short-password and special-character sentences have not been triggered. If a run shows different text, stop and correct this plan from the DOM.
 
-- Empty or invalid email: "Please enter an email."
+- Empty email: "Please enter an email." Confirmed by T01.
+- Invalid email `not-an-email`: the input is `type=email`, so the browser blocks submit before the app message. Chromium reports `Please include an '@' in the email address. 'not-an-email' is missing an '@'.` on the input's `validationMessage`. Confirmed by T02. That text is not a DOM node.
 - Empty password: "Please enter a password."
 - Password shorter than 8 characters: "Password must be at least 8 characters." The schema's generic failure text is also "Please enter a password." T03 records which sentence is actually visible.
 - Empty nickname: "Please enter a nickname."
@@ -87,7 +88,7 @@ No account is created. No mail.tm address is required. If the sentences differ, 
 
 Fill Password, Nickname, and State with valid shared data. Leave Country as "United States". Set Email to `not-an-email`. Submit.
 
-Assert the URL is unchanged and "Please enter an email." is visible. The same sentence is used for an empty email, so this test does not look for a second wording. No mail.tm address is required.
+Assert the URL is unchanged. The live message is the browser constraint message `Please include an '@' in the email address. 'not-an-email' is missing an '@'.`, read from the email input's `validationMessage`. The app sentence "Please enter an email." is not shown for this value. No mail.tm address is required.
 
 ### T03. A short password is rejected
 
