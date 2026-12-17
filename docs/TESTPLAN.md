@@ -4,7 +4,7 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01, T02, T03, and T04 are implemented. Do not start another test until asked.
+T01 through T05 are implemented. Do not start another test until asked.
 
 Each test starts from a fresh browser context. None reads data or state left by another test. Wherever an account or inbox is needed, the test creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
@@ -12,7 +12,7 @@ Each test starts from a fresh browser context. None reads data or state left by 
 
 1. Approve this list, including the assertions marked unknown.
 2. Say whether T06, T07, T08, T09, and T10 may create a canary account. Each of them registers.
-3. The success screen after a valid code, the resend control's copy, the change-email UI, and which country removes the state list were not seen. The first run of the test that hits each one records it. Do not invent them.
+3. The success screen after a valid code, the resend control's copy, and the change-email UI were not seen. The first run of the test that hits each one records it. Do not invent them. France removes the state list. That was seen.
 
 ## What was seen
 
@@ -50,7 +50,6 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - Success screen after a valid code is accepted.
 - Resend control copy, and what the page shows after resend.
 - Change-email UI on the page after registration is confirmed.
-- Which country removes the state list.
 - Exact regular expression for the confirmation code, until a live mail.tm message is seen.
 - URL and heading of the 6-digit page.
 - Visible text for an invalid code.
@@ -106,17 +105,17 @@ Assert the URL is unchanged and "Can't contain special characters or spaces." is
 Open the URL. Do not submit.
 
 1. Verify United States is selected and the state list is visible.
-2. Choose a country for which the state list is removed.
+2. Choose France. France removes the state list.
 3. Choose United States again and assert the state list is visible again.
 
 Assert:
 
 - United States is selected and the state list is visible at step 1, including Alabama.
-- The state list is absent after step 2.
-- The state list is visible again after step 3.
-- The country control's size changes to match the selected country.
+- The State textbox is absent after France is selected.
+- The state list is visible again after step 3, including Alabama.
+- The country control is 167 by 55 pixels while United States is selected and 335 by 55 pixels while France is selected.
 
-Which country removes the state list was not seen. The first run records that country. Do not hard-code a country that has not been seen. Do not add a step that picks another country where the state list stays visible. Do not submit.
+France was the country seen to remove the list. The control is the element `data-qa="countryDropdown"`. The selected-value node inside it has a height of 0, so the visible box is the dropdown. Its width grows to the full row when the State field is gone and returns to 167 when United States is selected again. The State field is `data-qa="stateDropdown"`. Do not add a step that picks another country where the state list stays visible. Do not submit.
 
 ### T06. Valid registration reaches the 6-digit code page
 
