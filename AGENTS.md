@@ -11,7 +11,7 @@ Requirements:
 - T07. An invalid verification code is rejected on the 6-digit page.
 - T08. Resend the verification code.
 - T09. Valid verification code via mail.tm: create the address, register, wait, fetch the email, extract the code with a regular expression, enter it in the six boxes, and verify successful registration.
-- T10. After confirming registration, change the registered email address on the next page.
+- T10. On the verification page, change the registered email with Update email.
 
 Technical details:
 - Playwright with TypeScript

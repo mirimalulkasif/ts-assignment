@@ -4,15 +4,15 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01 through T09 are implemented. Do not start another test until asked.
+T01 through T10 are implemented. Do not start another test until asked.
 
-Each test starts from a fresh browser context. None reads data or state left by another test. T06, T07, and T08 use a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
+Each test starts from a fresh browser context. None reads data or state left by another test. T06, T07, T08, and T10 use a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
 ## Decisions still open
 
 1. Approve this list, including the assertions marked unknown.
 2. Say whether T06, T07, T08, T09, and T10 may create a canary account. Each of them registers.
-3. The change-email UI after a code is accepted was not seen. A valid code was seen to reach either `/home` or the meet-your-provider page. France removes the state list. That was seen.
+3. A valid code was seen to reach either `/home` or the meet-your-provider page. The change-email control on the verification page was seen. France removes the state list. That was seen.
 
 ## What was seen
 
@@ -47,7 +47,7 @@ Screenshots of the first screen, the empty blur, and the open state list:
 
 ## Unknowns
 
-- Change-email UI after a code is accepted. The code page, before a code is entered, shows "Typo in your email? Update email".
+None of the ten tests still depend on an unseen screen.
 
 ## Shared data
 
@@ -61,7 +61,8 @@ Screenshots of the first screen, the empty blur, and the open state list:
 - T06 email: `t06` plus the current time at `example.com`. A live submit was accepted. T06 does not call mail.tm.
 - T07 email: `t07` plus the current time at `example.com`. A live submit was accepted. T07 does not call mail.tm.
 - T08 email: `t08` plus the current time at `example.com`. A live submit was accepted. T08 does not call mail.tm.
-- mail.tm: one new address per test that needs an inbox. T10 also creates a second address for the replacement email.
+- T10 emails: `t10` plus the current time at `example.com`, and a second `t10b` address at `example.com`. A live change was accepted. T10 does not call mail.tm.
+- mail.tm: one new address per test that needs an inbox. T09 is that test.
 
 ## Tests
 
@@ -180,13 +181,19 @@ The live message subject is "Verify your email address". The text says "This cod
 
 After the code is accepted, `POST /v2/auth/email-verification/otp` returns 200. The browser passes `/login`, `/2fa/reminder`, `/login-success`, `/home`, and `/after-login`. Two screens were then seen. One is `/home`, with the labels Home, Sessions, Messages, Journey, Help, and Account. The other is `/room/<id>/onboarding/meet-your-provider`, which shows "We're thrilled to introduce you to your provider", the provider AutoSwitchPT, and the buttons Profile, Availability, and Close. Either screen means the code was accepted.
 
-### T10. Change the registered email after confirming registration
+### T10. Change the registered email on the verification page
 
-This test confirms registration on its own, then changes the email. It does not use the account from T09.
+This test registers on its own. It does not use the account from T09. A live run created a canary account. It does not enter a code and does not call mail.tm.
 
-Repeat the T09 steps with a fresh mail.tm address. On the page reached after the code is accepted, change the registered email to a second fresh mail.tm address.
+Fill Email with `t10` plus the current time at `example.com`. Fill Password and Nickname with valid shared data, leave Country as "United States", choose Alabama, and submit.
 
-Assert the registered address changes to that second address. The change-email UI was not seen. The first run records the page, the control, and the result. Do not invent the fields or the success sentence. If that page has no email change, record the page and stop.
+On the six-digit page, the control is the button "Update email". Click it.
+
+The page is `/email-verification/change-email`. There is no heading. It shows "Change email", a textbox "New email address" (`data-qa="newEmailInput"`), a textbox "Confirm new email address" (`data-qa="confirmNewEmailInput"`), and the buttons "Save & resend email" and "Cancel". The name "New email address" also matches the confirm field unless the match is exact.
+
+Fill both textboxes with `t10b` plus the current time at `example.com`. Click "Save & resend email".
+
+Assert the path is `/email-verification/sent` and the page shows "We sent an email with a verification link to" plus that second address. A live submit did. The API records the second address as `pendingEmail`. No inbox is read.
 
 ## Out of scope
 
