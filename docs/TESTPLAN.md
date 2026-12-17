@@ -4,7 +4,7 @@
 
 https://app.canary.talkspace.com/signup/autoswitchpt
 
-T01 through T08 are implemented. Do not start another test until asked.
+T01 through T09 are implemented. Do not start another test until asked.
 
 Each test starts from a fresh browser context. None reads data or state left by another test. T06, T07, and T08 use a unique plain `example.com` address because a live submit was accepted. A test that needs an inbox creates a new mail.tm address and uses only that address. `mailinator.com`, `mailiantor.com`, and `talkspace.m8r.co` stay unused.
 
@@ -12,7 +12,7 @@ Each test starts from a fresh browser context. None reads data or state left by 
 
 1. Approve this list, including the assertions marked unknown.
 2. Say whether T06, T07, T08, T09, and T10 may create a canary account. Each of them registers.
-3. The success screen after a valid code was not seen. The code page shows "Resend code" and "Typo in your email? Update email". Clicking "Resend code" was seen. The change-email UI after a code is accepted was not seen. France removes the state list. That was seen.
+3. The change-email UI after a code is accepted was not seen. A valid code was seen to reach either `/home` or the meet-your-provider page. France removes the state list. That was seen.
 
 ## What was seen
 
@@ -47,9 +47,7 @@ Screenshots of the first screen, the empty blur, and the open state list:
 
 ## Unknowns
 
-- Success screen after a valid code is accepted.
 - Change-email UI after a code is accepted. The code page, before a code is entered, shows "Typo in your email? Update email".
-- Exact regular expression for the confirmation code, until a live mail.tm message is seen.
 
 ## Shared data
 
@@ -168,7 +166,7 @@ The visible page does not add a sentence after the click. There is no inbox to r
 
 ### T09. A valid mail.tm code completes registration
 
-This test registers on its own.
+This test registers on its own. A live run created a canary account.
 
 1. Call the Mail.tm API to create a temporary email address.
 2. Register on https://app.canary.talkspace.com/signup/autoswitchpt with that address, using a valid password, a valid nickname, United States, and Alabama.
@@ -178,7 +176,9 @@ This test registers on its own.
 6. Enter the code in Playwright into the six digit boxes.
 7. Verify successful registration.
 
-The message body has not been seen, so the regular expression is not fixed in this plan. The first run records the body and the expression that matches the code. The screen after a valid code has not been seen. Step 7 records that screen. It does not assert a heading or sentence that is not in the recording.
+The live message subject is "Verify your email address". The text says "This code will expire after 10 minutes." and then the code on its own line. The expression is `/This code will expire after 10 minutes\.\s+(\d{6})/`. The message also contains a verification link. This test uses the code, not the link. Do not store the link token.
+
+After the code is accepted, `POST /v2/auth/email-verification/otp` returns 200. The browser passes `/login`, `/2fa/reminder`, `/login-success`, `/home`, and `/after-login`. Two screens were then seen. One is `/home`, with the labels Home, Sessions, Messages, Journey, Help, and Account. The other is `/room/<id>/onboarding/meet-your-provider`, which shows "We're thrilled to introduce you to your provider", the provider AutoSwitchPT, and the buttons Profile, Availability, and Close. Either screen means the code was accepted.
 
 ### T10. Change the registered email after confirming registration
 
