@@ -1,22 +1,17 @@
 import { expect, test } from '@playwright/test';
+import { fillAccount, openSignup, uniqueNickname, validPassword, verificationCodeBox } from './signup';
 
 test('resend the verification code', async ({ page }) => {
   const email = `t08${Date.now()}@example.com`;
-  const nickname = `T${Date.now().toString().slice(-6)}`;
-  const password = 'Abcdefgh1234';
+  const nickname = uniqueNickname();
+  const password = validPassword;
 
-  await page.goto('/signup/autoswitchpt');
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
-
-  await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('textbox', { name: 'Nickname' }).fill(nickname);
-  await page.getByRole('textbox', { name: 'State' }).click();
-  await page.getByText('Alabama', { exact: true }).click();
+  await openSignup(page);
+  await fillAccount(page, { email, password, nickname });
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page).toHaveURL(/\/email-verification\/otp/);
-  await expect(page.getByRole('textbox', { name: 'Input verification code 1' })).toBeVisible();
+  await expect(verificationCodeBox(page, 1)).toBeVisible();
 
   const resend = page.waitForResponse(
     (response) =>
@@ -32,6 +27,6 @@ test('resend the verification code', async ({ page }) => {
   await expect(page).toHaveURL(/\/email-verification\/otp/);
   await expect(page.getByRole('button', { name: 'Resend code' })).toBeVisible();
   for (let index = 1; index <= 6; index += 1) {
-    await expect(page.getByRole('textbox', { name: `Input verification code ${index}` })).toBeVisible();
+    await expect(verificationCodeBox(page, index)).toBeVisible();
   }
 });

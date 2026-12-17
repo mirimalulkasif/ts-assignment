@@ -28,6 +28,13 @@ Coding standards:
 - Every value filled into the form (email, nickname, password, and any other filled string) must be a const. Do not put those strings inline.
 - Be concise. Keep README minimal. No emojis ever.
 - When hitting issues, identify the root cause before trying a fix. Do not guess. Prove with evidence, then fix the root cause.
+- Review the test suite and refactor for quality, readability, maintainability, and reuse. Find real duplication and extract small helpers.
+- Keep tests focused on scenario, actions, and assertions.
+- Use Playwright locators and assertions, real TypeScript types, async/await, independent tests, no fixed waits.
+- Do not build a framework or a large utility class.
+- Do not add dependencies.
+- Do not change what any test asserts or its expected result.
+- Do not remove or weaken assertions.
 
 Working documentation:
 - All planning and execution documents live in docs/.

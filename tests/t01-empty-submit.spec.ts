@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { openSignup } from './signup';
 
 test('empty submit shows the required messages', async ({ page }) => {
-  await page.goto('/signup/autoswitchpt');
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+  await openSignup(page);
 
   const url = page.url();
   await page.getByRole('button', { name: 'Create account' }).click();

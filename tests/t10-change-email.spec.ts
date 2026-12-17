@@ -1,19 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { fillAccount, openSignup, uniqueNickname, validPassword } from './signup';
 
 test('change the registered email on the verification page', async ({ page }) => {
   const email = `t10${Date.now()}@example.com`;
   const newEmail = `t10b${Date.now()}@example.com`;
-  const nickname = `T${Date.now().toString().slice(-6)}`;
-  const password = 'Abcdefgh1234';
+  const nickname = uniqueNickname();
+  const password = validPassword;
 
-  await page.goto('/signup/autoswitchpt');
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
-
-  await page.getByRole('textbox', { name: 'Email' }).fill(email);
-  await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('textbox', { name: 'Nickname' }).fill(nickname);
-  await page.getByRole('textbox', { name: 'State' }).click();
-  await page.getByText('Alabama', { exact: true }).click();
+  await openSignup(page);
+  await fillAccount(page, { email, password, nickname });
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page).toHaveURL(/\/email-verification\/otp/);
