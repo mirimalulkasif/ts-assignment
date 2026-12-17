@@ -20,7 +20,7 @@ Technical details:
 Strategy:
 - Write a thorough test plan to docs/TESTPLAN.md before any test code, and wait for approval.
 - Implement tests one by one. Do not start a new test until the user explicitly says to.
-- After each implementation, explain what was done, how, and why.
+- After each test implementation, write a markdown file with what was done, how, and why.
 
 Coding standards:
 - Latest library versions and idiomatic approaches as of today (Dec 17, 2026).
